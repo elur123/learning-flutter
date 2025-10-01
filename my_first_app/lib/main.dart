@@ -1,7 +1,77 @@
 import 'package:flutter/material.dart';
 
+late String description;
+
 void main() {
-  runApp(const MyApp());
+  // description = 'Exploring the wonders of the world!';
+  // print(description);
+
+  // const bar = 10000;
+  // const max = 100;
+  // const double = 1.1;
+  // print(bar * max * double);
+
+  // var foo = const [];
+  // final bar = const [];
+  // const baz = [];
+
+  // foo = [1, 2, 3];
+  // print(foo);
+
+  // error: Constant variables can't be assigned a value after initialization.
+  // baz = [12];
+
+  // error: Final variables can't be assigned a value after initialization.
+  // bar = [1, 2, 3];
+
+  //-------------------------------- Data types --------------------------------
+  // int intValue = 10;
+  // double doubleValue = 10.5;
+  // String stringValue = 'Hello';
+  // bool boolValue = true;
+  // List<int> listValue = [1, 2, 3];
+  // Map<String, int> mapValue = {'key': 1};
+
+  // print('intValue: $intValue');
+  // print('doubleValue: $doubleValue');
+  // print('stringValue: $stringValue');
+  // print('boolValue: $boolValue');
+  // print('listValue: $listValue');
+  // print('mapValue: $mapValue');
+
+  //-------------------------------- Functions and Parameters --------------------------------
+
+  // No return type
+  void printMessage(String message) {
+    print(message);
+  }
+
+  // With return type
+  int add(int a, int b) {
+    return a + b;
+  }
+
+  // Boolean return
+  bool isEven(int number) {
+    return number % 2 == 0;
+  }
+
+  String getName(String? name) {
+    return name ?? 'Guest';
+  }
+
+  void enableFlags({bool? bold, bool? hidden}) {
+    print('bold: $bold');
+    print('hidden: $hidden');
+  }
+
+  printMessage('Hello');
+  print(add(1, 2));
+  print(isEven(2));
+  print(getName('Jhon'));
+  enableFlags(bold: true, hidden: true);
+
+  // runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {

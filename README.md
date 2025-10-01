@@ -16,13 +16,13 @@ The goal is to go from **zero to building & deploying real-world apps** in just 
 - [x] Install Flutter SDK and Dart
 - [x] Set up VS Code/Android Studio with Flutter extensions
 - [x] Create first Flutter project: `flutter create my_first_app`
-- [ ] Learn Dart basics:
-  - [ ] Variables (`var`, `final`, `const`)
-  - [ ] Data types (`int`, `double`, `String`, `bool`, `List`, `Map`)
-  - [ ] Functions and parameters
-  - [ ] Null safety concepts
-- [ ] Run the default app and understand the structure
-- [ ] **Practice**: Create a simple Dart console app with variables and functions
+- [x] Learn Dart basics:
+  - [x] Variables (`var`, `final`, `const`)
+  - [x] Data types (`int`, `double`, `String`, `bool`, `List`, `Map`)
+  - [x] Functions and parameters
+  - [x] Null safety concepts
+- [x] Run the default app and understand the structure
+- [x] **Practice**: Create a simple Dart console app with variables and functions
 
 **📚 Resources**: [Dart Language Tour](https://dart.dev/guides/language/language-tour)
 
