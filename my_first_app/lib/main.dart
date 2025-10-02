@@ -1,8 +1,57 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 void main() {
-  runApp(const MyApp());
+  // runApp(const MyApp());
+  // var mark = ProfileMark('test');
+  // print(mark.name);
+
+  // print(greetBob(Person('Kathy')));
+  // print(greetBob(Impostor()));
+
+  var a = Point(2, 2);
+  var b = Point(4, 4);
+  var distance = Point.distanceBetween(a, b);
+  print(distance);
 }
+
+class Point {
+  double x, y;
+
+  Point(this.x, this.y);
+
+  static double distanceBetween(Point a, Point b) {
+    var dx = a.x - b.x;
+    var dy = a.y - b.y;
+
+    return sqrt(dx * dx + dy * dy);
+  }
+}
+
+class ProfileMark {
+  final String name;
+  final DateTime start = DateTime.now();
+
+  ProfileMark(this.name);
+  ProfileMark.unnamed() : name = '';
+}
+
+class Person {
+  final String _name;
+
+  Person(this._name);
+
+  String greet(String who) => 'Hello, $who! I am $_name.';
+}
+
+class Impostor implements Person {
+  String get _name => 'Unknown';
+
+  String greet(String who) => 'I am not $who. I am $_name.';
+}
+
+String greetBob(Person person) => person.greet('Bob');
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});

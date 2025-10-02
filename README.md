@@ -32,16 +32,16 @@ The goal is to go from **zero to building & deploying real-world apps** in just 
 **🎯 Goal**: Master Dart OOP concepts and understand Flutter project structure
 
 **📋 Tasks**:
-- [ ] Learn Dart OOP:
-  - [ ] Classes and objects
-  - [ ] Constructors (named, factory)
-  - [ ] Inheritance and mixins
-  - [ ] Abstract classes and interfaces
-- [ ] Explore Flutter project structure:
-  - [ ] `lib/` folder organization
-  - [ ] `pubspec.yaml` dependencies
-  - [ ] `main.dart` entry point
-- [ ] **Practice**: Create a `Person` class with properties and methods
+- [x] Learn Dart OOP:
+  - [x] Classes and objects
+  - [x] Constructors (named, factory)
+  - [x] Inheritance and mixins
+  - [x] Abstract classes and interfaces
+- [x] Explore Flutter project structure:
+  - [x] `lib/` folder organization
+  - [x] `pubspec.yaml` dependencies
+  - [x] `main.dart` entry point
+- [x] **Practice**: Create a `Person` class with properties and methods
 
 **📚 Resources**: [Dart Classes](https://dart.dev/guides/language/language-tour#classes)
 
