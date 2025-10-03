@@ -13,9 +13,9 @@ The goal is to go from **zero to building & deploying real-world apps** in just 
 **🎯 Goal**: Set up development environment and learn Dart fundamentals
 
 **📋 Tasks**:
-- [x] Install Flutter SDK and Dart
-- [x] Set up VS Code/Android Studio with Flutter extensions
-- [x] Create first Flutter project: `flutter create my_first_app`
+- [] Install Flutter SDK and Dart
+- [] Set up VS Code/Android Studio with Flutter extensions
+- [] Create first Flutter project: `flutter create my_first_app`
 - [ ] Learn Dart basics:
   - [ ] Variables (`var`, `final`, `const`)
   - [ ] Data types (`int`, `double`, `String`, `bool`, `List`, `Map`)
