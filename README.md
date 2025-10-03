@@ -51,15 +51,15 @@ The goal is to go from **zero to building & deploying real-world apps** in just 
 **🎯 Goal**: Understand the foundation of Flutter UI - Widgets
 
 **📋 Tasks**:
-- [ ] Learn widget concept and widget tree
-- [ ] Understand StatelessWidget:
-  - [ ] When to use
-  - [ ] How to create custom stateless widgets
-- [ ] Understand StatefulWidget:
-  - [ ] When to use
-  - [ ] `setState()` method
-  - [ ] Widget lifecycle methods
-- [ ] **Practice**: Create a simple counter app with StatefulWidget
+- [x] Learn widget concept and widget tree
+- [x] Understand StatelessWidget:
+  - [x] When to use
+  - [x] How to create custom stateless widgets
+- [x] Understand StatefulWidget:
+  - [x] When to use
+  - [x] `setState()` method
+  - [x] Widget lifecycle methods
+- [x] **Practice**: Create a simple counter app with StatefulWidget
 
 **📚 Resources**: [Flutter Widgets](https://docs.flutter.dev/development/ui/widgets-intro)
 
