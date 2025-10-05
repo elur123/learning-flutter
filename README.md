@@ -85,14 +85,14 @@ The goal is to go from **zero to building & deploying real-world apps** in just 
 **🎯 Goal**: Learn to display collections of data
 
 **📋 Tasks**:
-- [ ] Master ListView:
-  - [ ] ListView.builder for dynamic lists
-  - [ ] ListView.separated for custom separators
-  - [ ] ListTile widget
-- [ ] Learn GridView:
-  - [ ] GridView.builder
-  - [ ] Custom grid layouts
-- [ ] **Practice**: Create a photo gallery app with GridView
+- [x] Master ListView:
+  - [x] ListView.builder for dynamic lists
+  - [x] ListView.separated for custom separators
+  - [x] ListTile widget
+- [x] Learn GridView:
+  - [x] GridView.builder
+  - [x] Custom grid layouts
+- [x] **Practice**: Create a photo gallery app with GridView
 
 **📚 Resources**: [Flutter Lists](https://docs.flutter.dev/cookbook/lists)
 
