@@ -69,13 +69,13 @@ The goal is to go from **zero to building & deploying real-world apps** in just 
 **🎯 Goal**: Master fundamental layout widgets
 
 **📋 Tasks**:
-- [ ] Learn Container and its properties
-- [ ] Master Row and Column:
-  - [ ] `mainAxisAlignment` and `crossAxisAlignment`
-  - [ ] `Expanded` and `Flexible` widgets
-- [ ] Understand Stack and Positioned
-- [ ] Learn Padding, Margin, and SizedBox
-- [ ] **Practice**: Create a profile card layout using Row, Column, and Container
+- [x] Learn Container and its properties
+- [x] Master Row and Column:
+  - [x] `mainAxisAlignment` and `crossAxisAlignment`
+  - [x] `Expanded` and `Flexible` widgets
+- [x] Understand Stack and Positioned
+- [x] Learn Padding, Margin, and SizedBox
+- [x] **Practice**: Create a profile card layout using Row, Column, and Container
 
 **📚 Resources**: [Flutter Layouts](https://docs.flutter.dev/development/ui/widgets/layout)
 
