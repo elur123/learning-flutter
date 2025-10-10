@@ -162,19 +162,22 @@ class _TodoScrrenState extends State<TodoScrren> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Todo App'),
-        backgroundColor: Colors.black,
-        foregroundColor: Colors.white,
+        title: const Text('Todo App'),
+        actions: [
+          IconButton(
+            onPressed: () {
+              Navigator.pushNamed(context, '/settings');
+            },
+            icon: const Icon(Icons.settings),
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         padding: EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Todo List',
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-            ),
+            Text('Todo List', style: Theme.of(context).textTheme.headlineLarge),
             SizedBox(height: 20),
             ListView.separated(
               physics: NeverScrollableScrollPhysics(),
@@ -229,21 +232,19 @@ class _TodoScrrenState extends State<TodoScrren> {
                         arguments: todos[index],
                       );
                     },
-                    child: Container(
-                      padding: EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: Colors.grey[200],
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: CheckboxListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(todos[index].title),
-                        value: todos[index].isDone,
-                        onChanged: (value) {
-                          setState(() {
-                            todos[index].isDone = value ?? false;
-                          });
-                        },
+                    child: Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(10),
+                        child: CheckboxListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(todos[index].title),
+                          value: todos[index].isDone,
+                          onChanged: (value) {
+                            setState(() {
+                              todos[index].isDone = value ?? false;
+                            });
+                          },
+                        ),
                       ),
                     ),
                   ),

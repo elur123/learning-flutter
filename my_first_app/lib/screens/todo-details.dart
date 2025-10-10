@@ -9,11 +9,7 @@ class TodoDetailsScreen extends StatelessWidget {
     final todo = ModalRoute.of(context)!.settings.arguments as Todo?;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Todo Details'),
-        backgroundColor: Colors.black,
-        foregroundColor: Colors.white,
-      ),
+      appBar: AppBar(title: const Text('Todo Details')),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -21,7 +17,7 @@ class TodoDetailsScreen extends StatelessWidget {
           children: [
             Text(
               todo?.title ?? 'No todo provided',
-              style: Theme.of(context).textTheme.titleLarge,
+              style: Theme.of(context).textTheme.headlineMedium,
             ),
             const SizedBox(height: 12),
             Row(
