@@ -162,7 +162,7 @@ class _TodoScrrenState extends State<TodoScrren> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Todo'),
+        title: Text('Todo App'),
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
       ),
@@ -221,21 +221,30 @@ class _TodoScrrenState extends State<TodoScrren> {
                       });
                     }
                   },
-                  child: Container(
-                    padding: EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: Colors.grey[200],
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: CheckboxListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(todos[index].title),
-                      value: todos[index].isDone,
-                      onChanged: (value) {
-                        setState(() {
-                          todos[index].isDone = value ?? false;
-                        });
-                      },
+                  child: GestureDetector(
+                    onDoubleTap: () {
+                      Navigator.pushNamed(
+                        context,
+                        '/todo-details',
+                        arguments: todos[index],
+                      );
+                    },
+                    child: Container(
+                      padding: EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: Colors.grey[200],
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: CheckboxListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(todos[index].title),
+                        value: todos[index].isDone,
+                        onChanged: (value) {
+                          setState(() {
+                            todos[index].isDone = value ?? false;
+                          });
+                        },
+                      ),
                     ),
                   ),
                 );
