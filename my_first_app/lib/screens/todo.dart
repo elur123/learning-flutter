@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_first_app/providers/todos_provider.dart';
 
 class TodoScrren extends StatefulWidget {
   const TodoScrren({super.key});
@@ -7,28 +8,7 @@ class TodoScrren extends StatefulWidget {
   State<TodoScrren> createState() => _TodoScrrenState();
 }
 
-class Todo {
-  String title;
-  bool isDone;
-  Todo({required this.title, this.isDone = false});
-}
-
 class _TodoScrrenState extends State<TodoScrren> {
-  List<Todo> todos = [];
-
-  @override
-  void dispose() {
-    todos.clear();
-    super.dispose();
-  }
-
-  void addTodo(String title) {
-    Todo todo = Todo(title: title);
-    setState(() {
-      todos.add(todo);
-    });
-  }
-
   Future<bool> _showDeleteConfirmation() async {
     return await showDialog<bool>(
           context: context,
@@ -54,8 +34,9 @@ class _TodoScrrenState extends State<TodoScrren> {
   }
 
   void _showEditTodoDialog(int index) {
+    final provider = TodosProvider.of(context);
     TextEditingController titleController = TextEditingController(
-      text: todos[index].title,
+      text: provider.todos[index].title,
     );
     showDialog(
       context: context,
@@ -73,9 +54,7 @@ class _TodoScrrenState extends State<TodoScrren> {
             ),
             ElevatedButton(
               onPressed: () {
-                setState(() {
-                  todos[index].title = titleController.text;
-                });
+                provider.updateTodoTitle(index, titleController.text);
                 Navigator.pop(context);
               },
               child: Text('Update'),
@@ -127,9 +106,10 @@ class _TodoScrrenState extends State<TodoScrren> {
                           foregroundColor: Colors.white,
                         ),
                         child: const Text('Create Todo'),
-                        onPressed: () => {
-                          Navigator.pop(context),
-                          addTodo(titleController.text),
+                        onPressed: () {
+                          final provider = TodosProvider.of(context);
+                          Navigator.pop(context);
+                          provider.addTodo(titleController.text);
                         },
                       ),
                       ElevatedButton(
@@ -160,6 +140,7 @@ class _TodoScrrenState extends State<TodoScrren> {
 
   @override
   Widget build(BuildContext context) {
+    final provider = TodosProvider.of(context);
     return Scaffold(
       appBar: AppBar(
         title: const Text('Todo App'),
@@ -182,10 +163,10 @@ class _TodoScrrenState extends State<TodoScrren> {
             ListView.separated(
               physics: NeverScrollableScrollPhysics(),
               shrinkWrap: true,
-              itemCount: todos.length,
+              itemCount: provider.todos.length,
               itemBuilder: (context, index) {
                 return Dismissible(
-                  key: Key(todos[index].title + index.toString()),
+                  key: Key(provider.todos[index].title + index.toString()),
                   direction: DismissDirection.horizontal,
                   background: Container(
                     alignment: Alignment.centerLeft,
@@ -219,9 +200,7 @@ class _TodoScrrenState extends State<TodoScrren> {
                   onDismissed: (direction) {
                     if (direction == DismissDirection.endToStart) {
                       // Only called if confirmDismiss returned true
-                      setState(() {
-                        todos.removeAt(index);
-                      });
+                      provider.deleteTodo(index);
                     }
                   },
                   child: GestureDetector(
@@ -229,7 +208,7 @@ class _TodoScrrenState extends State<TodoScrren> {
                       Navigator.pushNamed(
                         context,
                         '/todo-details',
-                        arguments: todos[index],
+                        arguments: provider.todos[index],
                       );
                     },
                     child: Card(
@@ -237,12 +216,10 @@ class _TodoScrrenState extends State<TodoScrren> {
                         padding: const EdgeInsets.all(10),
                         child: CheckboxListTile(
                           contentPadding: EdgeInsets.zero,
-                          title: Text(todos[index].title),
-                          value: todos[index].isDone,
+                          title: Text(provider.todos[index].title),
+                          value: provider.todos[index].isDone,
                           onChanged: (value) {
-                            setState(() {
-                              todos[index].isDone = value ?? false;
-                            });
+                            provider.toggleTodo(index, value ?? false);
                           },
                         ),
                       ),

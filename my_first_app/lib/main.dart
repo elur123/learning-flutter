@@ -4,12 +4,13 @@ import 'package:my_first_app/screens/todo.dart';
 import 'package:my_first_app/screens/settings.dart';
 import 'package:my_first_app/providers/theme_provider.dart';
 import 'package:provider/provider.dart';
+import 'package:my_first_app/providers/todos_provider.dart';
 
 void main() {
   runApp(
     ChangeNotifierProvider(
       create: (context) => ThemeProvider(),
-      child: const MyApp(),
+      child: TodosState(child: const MyApp()),
     ),
   );
 }

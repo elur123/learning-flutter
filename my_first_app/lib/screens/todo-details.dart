@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:my_first_app/screens/todo.dart';
+import 'package:my_first_app/models/todo.dart';
 
 class TodoDetailsScreen extends StatelessWidget {
   const TodoDetailsScreen({super.key});
