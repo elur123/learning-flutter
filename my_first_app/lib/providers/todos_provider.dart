@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:my_first_app/models/todo.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:convert';
 
 class TodosProvider extends InheritedWidget {
   final List<Todo> todos;
@@ -43,11 +45,52 @@ class TodosState extends StatefulWidget {
 class _TodosState extends State<TodosState> {
   final List<Todo> _todos = <Todo>[];
 
+  static const String _prefsKeyTodos = 'todos_list_v1';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadTodos();
+  }
+
+  Future<void> _loadTodos() async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final List<String> stored =
+        prefs.getStringList(_prefsKeyTodos) ?? <String>[];
+    final List<Todo> loaded = stored
+        .map((e) {
+          try {
+            final Map<String, dynamic> map =
+                jsonDecode(e) as Map<String, dynamic>;
+            return Todo.fromMap(map);
+          } catch (_) {
+            return null;
+          }
+        })
+        .whereType<Todo>()
+        .toList();
+    if (loaded.isNotEmpty) {
+      setState(() {
+        _todos.clear();
+        _todos.addAll(loaded);
+      });
+    }
+  }
+
+  Future<void> _persistTodos() async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final List<String> data = _todos
+        .map((t) => jsonEncode(t.toMap()))
+        .toList(growable: false);
+    await prefs.setStringList(_prefsKeyTodos, data);
+  }
+
   void _addTodo(String title) {
     if (title.trim().isEmpty) return;
     setState(() {
       _todos.add(Todo(title: title.trim()));
     });
+    _persistTodos();
   }
 
   void _updateTodoTitle(int index, String newTitle) {
@@ -55,6 +98,7 @@ class _TodosState extends State<TodosState> {
     setState(() {
       _todos[index].title = newTitle;
     });
+    _persistTodos();
   }
 
   void _toggleTodo(int index, bool isDone) {
@@ -62,6 +106,7 @@ class _TodosState extends State<TodosState> {
     setState(() {
       _todos[index].isDone = isDone;
     });
+    _persistTodos();
   }
 
   void _deleteTodo(int index) {
@@ -69,6 +114,7 @@ class _TodosState extends State<TodosState> {
     setState(() {
       _todos.removeAt(index);
     });
+    _persistTodos();
   }
 
   @override
