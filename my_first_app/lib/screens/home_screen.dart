@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../models/weather_current.dart';
 import '../models/weather_forecast.dart';
-import '../services/weather_api.dart';
+import '../providers/weather_provider.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -12,61 +13,13 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final WeatherApi _api = WeatherApi();
-  WeatherCurrent? _current;
-  WeatherForecast? _forecast;
-  String? _error;
-  bool _loading = false;
-
   @override
   void initState() {
     super.initState();
-    _loadInitial();
-  }
-
-  Future<void> _loadInitial() async {
-    setState(() {
-      _loading = true;
-      _error = null;
+    // Initialize the weather provider
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<WeatherProvider>().initialize();
     });
-    try {
-      final lastCity = await _api.loadLastCity() ?? 'Philippines';
-      await _loadCity(lastCity);
-    } catch (e) {
-      setState(() {
-        _error = e.toString();
-      });
-    } finally {
-      if (mounted) {
-        setState(() {
-          _loading = false;
-        });
-      }
-    }
-  }
-
-  Future<void> _loadCity(String city) async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final current = await _api.fetchCurrentByCity(city);
-      final forecast = await _api.fetchForecastByCity(city);
-      await _api.saveLastCity(city);
-      setState(() {
-        _current = current;
-        _forecast = forecast;
-      });
-    } catch (e) {
-      setState(() {
-        _error = e.toString();
-      });
-    } finally {
-      setState(() {
-        _loading = false;
-      });
-    }
   }
 
   @override
@@ -79,33 +32,96 @@ class _HomeScreenState extends State<HomeScreen> {
             onPressed: () async {
               final result = await Navigator.of(context).pushNamed('/search');
               if (result is String && result.isNotEmpty) {
-                await _loadCity(result);
+                context.read<WeatherProvider>().loadCity(result);
               }
             },
             icon: const Icon(Icons.search),
           ),
         ],
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _error != null
-          ? Center(child: Text(_error!))
-          : _current == null
-          ? const Center(child: Text('No data'))
-          : RefreshIndicator(
-              onRefresh: () async {
-                final city = _current!.cityName;
-                if (city.isNotEmpty) await _loadCity(city);
-              },
-              child: ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  _CurrentCard(current: _current!),
-                  const SizedBox(height: 16),
-                  if (_forecast != null) _ForecastList(forecast: _forecast!),
-                ],
-              ),
+      body: Selector<WeatherProvider, bool>(
+        selector: (context, provider) => provider.loading,
+        builder: (context, loading, child) {
+          if (loading) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          return _WeatherContent();
+        },
+      ),
+    );
+  }
+}
+
+class _WeatherContent extends StatelessWidget {
+  const _WeatherContent();
+
+  @override
+  Widget build(BuildContext context) {
+    return Selector<WeatherProvider, String?>(
+      selector: (context, provider) => provider.error,
+      builder: (context, error, child) {
+        if (error != null) {
+          return Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(error),
+                const SizedBox(height: 16),
+                ElevatedButton(
+                  onPressed: () => context.read<WeatherProvider>().clearError(),
+                  child: const Text('Dismiss'),
+                ),
+              ],
             ),
+          );
+        }
+        return _WeatherData();
+      },
+    );
+  }
+}
+
+class _WeatherData extends StatelessWidget {
+  const _WeatherData();
+
+  @override
+  Widget build(BuildContext context) {
+    return Selector<WeatherProvider, WeatherCurrent?>(
+      selector: (context, provider) => provider.current,
+      builder: (context, current, child) {
+        if (current == null) {
+          return const Center(child: Text('No data'));
+        }
+
+        return RefreshIndicator(
+          onRefresh: () => context.read<WeatherProvider>().refresh(),
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              _CurrentCard(current: current),
+              const SizedBox(height: 16),
+              _ForecastSection(),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ForecastSection extends StatelessWidget {
+  const _ForecastSection();
+
+  @override
+  Widget build(BuildContext context) {
+    return Selector<WeatherProvider, WeatherForecast?>(
+      selector: (context, provider) => provider.forecast,
+      builder: (context, forecast, child) {
+        if (forecast == null) {
+          return const SizedBox.shrink();
+        }
+        return _ForecastList(forecast: forecast);
+      },
     );
   }
 }
