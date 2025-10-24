@@ -1,24 +1,28 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/weather_current.dart';
 import '../models/weather_forecast.dart';
-import '../providers/weather_provider.dart';
+import '../providers/weather_riverpod.dart';
 
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    // Initialize the weather provider
+    // Initialize the weather provider only if not already initialized
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<WeatherProvider>().initialize();
+      final notifier = ref.read(weatherProvider.notifier);
+      final initialized = ref.read(weatherInitializedProvider);
+      if (!initialized) {
+        notifier.initialize();
+      }
     });
   }
 
@@ -32,97 +36,88 @@ class _HomeScreenState extends State<HomeScreen> {
             onPressed: () async {
               final result = await Navigator.of(context).pushNamed('/search');
               if (result is String && result.isNotEmpty) {
-                context.read<WeatherProvider>().loadCity(result);
+                ref.read(weatherProvider.notifier).loadCity(result);
               }
             },
             icon: const Icon(Icons.search),
           ),
         ],
       ),
-      body: Selector<WeatherProvider, bool>(
-        selector: (context, provider) => provider.loading,
-        builder: (context, loading, child) {
+      body: Consumer(
+        builder: (context, ref, child) {
+          final loading = ref.watch(weatherLoadingProvider);
           if (loading) {
             return const Center(child: CircularProgressIndicator());
           }
-          return _WeatherContent();
+          return const _WeatherContent();
         },
       ),
     );
   }
 }
 
-class _WeatherContent extends StatelessWidget {
+class _WeatherContent extends ConsumerWidget {
   const _WeatherContent();
 
   @override
-  Widget build(BuildContext context) {
-    return Selector<WeatherProvider, String?>(
-      selector: (context, provider) => provider.error,
-      builder: (context, error, child) {
-        if (error != null) {
-          return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(error),
-                const SizedBox(height: 16),
-                ElevatedButton(
-                  onPressed: () => context.read<WeatherProvider>().clearError(),
-                  child: const Text('Dismiss'),
-                ),
-              ],
+  Widget build(BuildContext context, WidgetRef ref) {
+    final error = ref.watch(weatherErrorProvider);
+
+    if (error != null) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(error),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: () => ref.read(weatherProvider.notifier).clearError(),
+              child: const Text('Dismiss'),
             ),
-          );
-        }
-        return _WeatherData();
-      },
-    );
+          ],
+        ),
+      );
+    }
+    return const _WeatherData();
   }
 }
 
-class _WeatherData extends StatelessWidget {
+class _WeatherData extends ConsumerWidget {
   const _WeatherData();
 
   @override
-  Widget build(BuildContext context) {
-    return Selector<WeatherProvider, WeatherCurrent?>(
-      selector: (context, provider) => provider.current,
-      builder: (context, current, child) {
-        if (current == null) {
-          return const Center(child: Text('No data'));
-        }
+  Widget build(BuildContext context, WidgetRef ref) {
+    final current = ref.watch(currentWeatherProvider);
 
-        return RefreshIndicator(
-          onRefresh: () => context.read<WeatherProvider>().refresh(),
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              _CurrentCard(current: current),
-              const SizedBox(height: 16),
-              _ForecastSection(),
-            ],
-          ),
-        );
-      },
+    if (current == null) {
+      return const Center(child: Text('No data'));
+    }
+
+    return RefreshIndicator(
+      onRefresh: () => ref.read(weatherProvider.notifier).refresh(),
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          _CurrentCard(current: current),
+          const SizedBox(height: 16),
+          const _ForecastSection(),
+        ],
+      ),
     );
   }
 }
 
-class _ForecastSection extends StatelessWidget {
+class _ForecastSection extends ConsumerWidget {
   const _ForecastSection();
 
   @override
-  Widget build(BuildContext context) {
-    return Selector<WeatherProvider, WeatherForecast?>(
-      selector: (context, provider) => provider.forecast,
-      builder: (context, forecast, child) {
-        if (forecast == null) {
-          return const SizedBox.shrink();
-        }
-        return _ForecastList(forecast: forecast);
-      },
-    );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final forecast = ref.watch(forecastProvider);
+
+    if (forecast == null) {
+      return const SizedBox.shrink();
+    }
+    return _ForecastList(forecast: forecast);
   }
 }
 

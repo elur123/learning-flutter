@@ -84,6 +84,74 @@ class WeatherApi {
     return WeatherForecast(cityName: coords.name, items: items);
   }
 
+  // Optimized method to fetch both current and forecast data with single geocoding call
+  Future<Map<String, dynamic>> fetchWeatherDataByCity(String cityName) async {
+    final coords = await _geocodeCity(cityName);
+
+    // Single API call that gets both current and forecast data
+    final uri = Uri.https(_forecastHost, '/v1/forecast', <String, String>{
+      'latitude': coords.latitude.toString(),
+      'longitude': coords.longitude.toString(),
+      'current': 'temperature_2m,weather_code',
+      'hourly': 'temperature_2m,weather_code',
+      'forecast_days': '2',
+      'timezone': 'auto',
+    });
+
+    final response = await _httpClient.get(uri);
+    if (response.statusCode != 200) {
+      throw Exception(
+        'Failed to load weather data: HTTP ${response.statusCode}',
+      );
+    }
+
+    final map = json.decode(response.body) as Map<String, dynamic>;
+
+    // Parse current weather
+    final current =
+        map['current'] as Map<String, dynamic>? ?? <String, dynamic>{};
+    final temp = (current['temperature_2m'] as num?)?.toDouble() ?? 0.0;
+    final code = (current['weather_code'] as num?)?.toInt() ?? 0;
+    final mapped = _mapWeatherCode(code);
+
+    final currentWeather = WeatherCurrent(
+      cityName: coords.name,
+      temperatureCelsius: temp,
+      description: mapped.description,
+      iconCode: mapped.iconCode,
+    );
+
+    // Parse forecast data
+    final hourly =
+        map['hourly'] as Map<String, dynamic>? ?? <String, dynamic>{};
+    final times = (hourly['time'] as List?)?.cast<String>() ?? <String>[];
+    final temps = (hourly['temperature_2m'] as List?)?.cast<num>() ?? <num>[];
+    final codes = (hourly['weather_code'] as List?)?.cast<num>() ?? <num>[];
+
+    final int len = [
+      times.length,
+      temps.length,
+      codes.length,
+    ].reduce((a, b) => a < b ? a : b);
+    final items = <WeatherForecastItem>[];
+    for (int i = 0; i < len && items.length < 16; i += 3) {
+      final dateTime = DateTime.parse(times[i]);
+      final mapped = _mapWeatherCode(codes[i].toInt());
+      items.add(
+        WeatherForecastItem(
+          time: dateTime,
+          temperatureCelsius: temps[i].toDouble(),
+          description: mapped.description,
+          iconCode: mapped.iconCode,
+        ),
+      );
+    }
+
+    final forecast = WeatherForecast(cityName: coords.name, items: items);
+
+    return {'current': currentWeather, 'forecast': forecast};
+  }
+
   static const String _lastCityKey = 'last_city_name';
 
   Future<void> saveLastCity(String cityName) async {
